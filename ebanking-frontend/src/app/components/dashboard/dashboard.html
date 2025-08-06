@@ -1,0 +1,148 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="mb-0">Dashboard</h3>
+        </div>
+        
+        <div class="card-body">
+          <!-- Statistics Cards -->
+          <div class="row mb-4" *ngIf="!loading">
+            <div class="col-md-3 mb-3">
+              <div class="card bg-primary text-white">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h4 class="mb-0">{{ stats.totalCustomers }}</h4>
+                      <p class="mb-0">Total Customers</p>
+                    </div>
+                    <div class="align-self-center">
+                      <i class="bi bi-people-fill fs-1"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+              <div class="card bg-success text-white">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h4 class="mb-0">{{ stats.totalAccounts }}</h4>
+                      <p class="mb-0">Total Accounts</p>
+                    </div>
+                    <div class="align-self-center">
+                      <i class="bi bi-bank2 fs-1"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+              <div class="card bg-info text-white">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h4 class="mb-0">{{ stats.totalBalance | currency:'USD':'symbol':'1.0-0' }}</h4>
+                      <p class="mb-0">Total Balance</p>
+                    </div>
+                    <div class="align-self-center">
+                      <i class="bi bi-currency-dollar fs-1"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+              <div class="card bg-warning text-white">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h4 class="mb-0">{{ stats.recentOperations }}</h4>
+                      <p class="mb-0">Recent Operations</p>
+                    </div>
+                    <div class="align-self-center">
+                      <i class="bi bi-graph-up fs-1"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div class="text-center" *ngIf="loading">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading dashboard data...</span>
+            </div>
+          </div>
+
+          <!-- Dashboard Content -->
+          <div class="row" *ngIf="!loading">
+            <!-- Recent Operations -->
+            <div class="col-md-6 mb-4">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Recent Operations</h5>
+                </div>
+                <div class="card-body">
+                  <div class="list-group list-group-flush" *ngIf="operations.length > 0">
+                    <div class="list-group-item d-flex justify-content-between align-items-center" 
+                         *ngFor="let operation of operations">
+                      <div>
+                        <span class="badge me-2" [class]="operation.type === 'DEBIT' ? 'bg-danger' : 'bg-success'">
+                          {{ operation.type }}
+                        </span>
+                        <span [class]="operation.type === 'DEBIT' ? 'text-danger' : 'text-success'">
+                          {{ operation.amount | currency:'USD':'symbol':'1.2-2' }}
+                        </span>
+                      </div>
+                      <small class="text-muted">{{ operation.operationDate | date:'short' }}</small>
+                    </div>
+                  </div>
+                  <div class="text-center text-muted" *ngIf="operations.length === 0">
+                    <p>No operations found</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Accounts -->
+            <div class="col-md-6 mb-4">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Recent Accounts</h5>
+                </div>
+                <div class="card-body">
+                  <div class="list-group list-group-flush" *ngIf="accounts.length > 0">
+                    <div class="list-group-item d-flex justify-content-between align-items-center" 
+                         *ngFor="let account of accounts.slice(0, 5)">
+                      <div>
+                        <strong>{{ account.id }}</strong>
+                        <br>
+                        <small class="text-muted">{{ getAccountType(account) }}</small>
+                      </div>
+                      <div class="text-end">
+                        <div class="fw-bold text-success">{{ account.balance | currency:'USD':'symbol':'1.2-2' }}</div>
+                        <small class="badge" [class]="account.status === 'CREATED' ? 'bg-success' : 'bg-warning'">
+                          {{ account.status }}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-center text-muted" *ngIf="accounts.length === 0">
+                    <p>No accounts found</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

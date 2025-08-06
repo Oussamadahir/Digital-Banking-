@@ -1,0 +1,74 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="mb-0">Operations</h3>
+        </div>
+        
+        <div class="card-body">
+          <!-- Search Section -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Search operations..." 
+                  [(ngModel)]="searchKeyword"
+                >
+                <button class="btn btn-outline-secondary" type="button">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div class="text-center" *ngIf="loading">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <!-- Operations Table -->
+          <div class="table-responsive" *ngIf="!loading">
+            <table class="table table-striped table-hover">
+              <thead class="table-dark">
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Description</th>
+                  <th>Account ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let operation of operations">
+                  <td>{{ operation.id }}</td>
+                  <td>{{ operation.operationDate | date:'dd-MM-yyyy:HH-mm-ss' }}</td>
+                  <td>
+                    <span class="badge" [class]="getOperationTypeBadge(operation.type)">
+                      {{ operation.type }}
+                    </span>
+                  </td>
+                  <td [class]="getOperationTypeClass(operation.type)">
+                    {{ operation.amount | currency:'USD':'symbol':'1.2-2' }}
+                  </td>
+                  <td>{{ operation.description }}</td>
+                  <td>{{ operation.bankAccount?.id || 'N/A' }}</td>
+                </tr>
+              </tbody>
+            </table>
+            
+            <!-- No Data Message -->
+            <div class="text-center text-muted" *ngIf="operations.length === 0">
+              <p>No operations found.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

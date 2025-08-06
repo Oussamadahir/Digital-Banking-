@@ -1,0 +1,273 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3 class="mb-0">Accounts</h3>
+          <div class="btn-group" *ngIf="authService.canCreateAccounts()">
+            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <i class="bi bi-plus-circle"></i> New Account
+            </button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#" (click)="showCreateCurrentAccount()">Current Account</a></li>
+              <li><a class="dropdown-item" href="#" (click)="showCreateSavingAccount()">Saving Account</a></li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <!-- Account Search -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Account Id :" 
+                  [(ngModel)]="searchAccountId"
+                  (keyup.enter)="searchAccount()"
+                >
+                <button class="btn btn-primary" type="button" (click)="searchAccount()">
+                  <i class="bi bi-search"></i> Search
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Create Account Forms -->
+          <div class="row mb-3" *ngIf="showCreateAccountForm">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">{{ accountType === 'current' ? 'Create Current Account' : 'Create Saving Account' }}</h5>
+                </div>
+                <div class="card-body">
+                  <form (ngSubmit)="createAccount()">
+                    <div class="row">
+                      <div class="col-md-4 mb-3">
+                        <label for="customerId" class="form-label">Customer ID:</label>
+                        <input 
+                          type="number" 
+                          class="form-control" 
+                          id="customerId"
+                          [(ngModel)]="newAccount.customerId" 
+                          name="customerId"
+                          required
+                        >
+                      </div>
+                      <div class="col-md-4 mb-3">
+                        <label for="initialBalance" class="form-label">Initial Balance:</label>
+                        <input 
+                          type="number" 
+                          class="form-control" 
+                          id="initialBalance"
+                          [(ngModel)]="newAccount.initialBalance" 
+                          name="initialBalance"
+                          step="0.01"
+                          required
+                        >
+                      </div>
+                      <div class="col-md-4 mb-3">
+                        <label for="accountParam" class="form-label">
+                          {{ accountType === 'current' ? 'Overdraft Limit:' : 'Interest Rate (%):' }}
+                        </label>
+                        <input 
+                          type="number" 
+                          class="form-control" 
+                          id="accountParam"
+                          [(ngModel)]="newAccount.param" 
+                          name="accountParam"
+                          step="0.01"
+                          required
+                        >
+                      </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-success">Create Account</button>
+                      <button type="button" class="btn btn-secondary" (click)="cancelCreateAccount()">Cancel</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div class="text-center" *ngIf="loading">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <!-- Account Details -->
+          <div class="row" *ngIf="selectedAccount && !loading">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Account Details</h5>
+                </div>
+                <div class="card-body">
+                  <div class="row mb-2">
+                    <div class="col-4"><strong>Account ID:</strong></div>
+                    <div class="col-8">{{ selectedAccount.id }}</div>
+                  </div>
+                  <div class="row mb-2">
+                    <div class="col-4"><strong>Balance:</strong></div>
+                    <div class="col-8">{{ selectedAccount.balance | currency:'USD':'symbol':'1.2-2' }}</div>
+                  </div>
+                  <div class="row mb-2">
+                    <div class="col-4"><strong>Type:</strong></div>
+                    <div class="col-8">{{ getAccountType(selectedAccount) }}</div>
+                  </div>
+                  <div class="row mb-2">
+                    <div class="col-4"><strong>Status:</strong></div>
+                    <div class="col-8">
+                      <span class="badge" [class]="selectedAccount.status === 'CREATED' ? 'bg-success' : 'bg-warning'">
+                        {{ selectedAccount.status }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row mb-2" *ngIf="selectedAccount.customer">
+                    <div class="col-4"><strong>Customer:</strong></div>
+                    <div class="col-8">{{ selectedAccount.customer.name }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Operations Form -->
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Operations</h5>
+                </div>
+                <div class="card-body">
+                  <form (ngSubmit)="performOperation()">
+                    <!-- Operation Type -->
+                    <div class="mb-3">
+                      <label class="form-label">Operation Type:</label>
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" name="operationType" 
+                               [(ngModel)]="operationType" value="DEBIT" id="debit">
+                        <label class="form-check-label" for="debit">DEBIT</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" name="operationType" 
+                               [(ngModel)]="operationType" value="CREDIT" id="credit">
+                        <label class="form-check-label" for="credit">CREDIT</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" name="operationType" 
+                               [(ngModel)]="operationType" value="TRANSFER" id="transfer">
+                        <label class="form-check-label" for="transfer">TRANSFER</label>
+                      </div>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="mb-3">
+                      <label for="amount" class="form-label">Amount:</label>
+                      <input 
+                        type="number" 
+                        class="form-control" 
+                        id="amount"
+                        [(ngModel)]="operationAmount" 
+                        name="amount"
+                        min="0"
+                        step="0.01"
+                        required
+                      >
+                    </div>
+
+                    <!-- Transfer Account ID (only for transfer) -->
+                    <div class="mb-3" *ngIf="operationType === 'TRANSFER'">
+                      <label for="transferAccount" class="form-label">Destination Account ID:</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="transferAccount"
+                        [(ngModel)]="transferAccountId" 
+                        name="transferAccount"
+                        required
+                      >
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                      <label for="description" class="form-label">Description:</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="description"
+                        [(ngModel)]="operationDescription" 
+                        name="description"
+                        required
+                      >
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                      Save Operation
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Operations Table -->
+          <div class="row mt-4" *ngIf="selectedAccount">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Account Operations</h5>
+                </div>
+                <div class="card-body">
+                  <!-- Operations Loading -->
+                  <div class="text-center" *ngIf="operationsLoading">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Loading operations...</span>
+                    </div>
+                  </div>
+
+                  <!-- Operations Table -->
+                  <div class="table-responsive" *ngIf="!operationsLoading">
+                    <table class="table table-striped table-hover">
+                      <thead class="table-dark">
+                        <tr>
+                          <th>ID</th>
+                          <th>Date</th>
+                          <th>Type</th>
+                          <th>Amount</th>
+                          <th>Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let operation of accountOperations">
+                          <td>{{ operation.id }}</td>
+                          <td>{{ operation.operationDate | date:'dd-MM-yyyy:HH-mm-ss' }}</td>
+                          <td>
+                            <span class="badge" [class]="operation.type === 'DEBIT' ? 'bg-danger' : 'bg-success'">
+                              {{ operation.type }}
+                            </span>
+                          </td>
+                          <td [class]="getOperationTypeClass(operation.type)">
+                            {{ operation.amount | currency:'USD':'symbol':'1.2-2' }}
+                          </td>
+                          <td>{{ operation.description }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    
+                    <!-- No Operations Message -->
+                    <div class="text-center text-muted" *ngIf="accountOperations.length === 0">
+                      <p>No operations found for this account.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

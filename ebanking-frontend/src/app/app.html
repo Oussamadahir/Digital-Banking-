@@ -1,0 +1,73 @@
+<div class="app-container">
+  <!-- Navigation for authenticated users -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark" *ngIf="authService.isAuthenticated()">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Digital Banking</a>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+              <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+          </li>
+          
+          <!-- Customers - Admin and User can access -->
+          <li class="nav-item" *ngIf="authService.canAccessCustomers()">
+            <a class="nav-link" routerLink="/customers" routerLinkActive="active">
+              <i class="bi bi-people me-1"></i>Customers
+            </a>
+          </li>
+          
+          <!-- Accounts - Admin and User can access -->
+          <li class="nav-item" *ngIf="authService.canAccessAccounts()">
+            <a class="nav-link" routerLink="/accounts" routerLinkActive="active">
+              <i class="bi bi-bank me-1"></i>Accounts
+            </a>
+          </li>
+          
+          <!-- Operations - Admin and User can access -->
+          <li class="nav-item" *ngIf="authService.canAccessOperations()">
+            <a class="nav-link" routerLink="/operations" routerLinkActive="active">
+              <i class="bi bi-cash-stack me-1"></i>Operations
+            </a>
+          </li>
+          
+          <!-- Admin only menu -->
+          <li class="nav-item dropdown" *ngIf="authService.isAdmin()">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-gear me-1"></i>Admin
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#"><i class="bi bi-person-gear me-1"></i>User Management</a></li>
+              <li><a class="dropdown-item" href="#"><i class="bi bi-graph-up me-1"></i>Reports</a></li>
+              <li><a class="dropdown-item" href="#"><i class="bi bi-shield-check me-1"></i>Security</a></li>
+            </ul>
+          </li>
+        </ul>
+        
+        <div class="navbar-nav ms-auto">
+          <span class="navbar-text me-3">
+            <i class="bi bi-person-circle me-1"></i>
+            Welcome, {{ authService.getCurrentUser()?.username }}
+            <small class="d-block text-muted" *ngIf="authService.getCurrentUser()?.role">
+              {{ authService.getCurrentUser()?.role }}
+            </small>
+          </span>
+          <button class="btn btn-outline-light btn-sm" (click)="authService.logout()">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

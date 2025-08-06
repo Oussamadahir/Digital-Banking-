@@ -1,0 +1,103 @@
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-center bg-light">
+  <div class="row w-100 justify-content-center">
+    <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-md-5">
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <h2 class="fw-bold text-dark mb-2">Digital Banking</h2>
+            <p class="text-muted mb-0">Sign in to your account</p>
+          </div>
+
+          <!-- Login Form -->
+          <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+            <!-- Username Field -->
+            <div class="mb-3">
+              <label for="username" class="form-label fw-medium">Username</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                  <i class="bi bi-person text-muted"></i>
+                </span>
+                <input 
+                  type="text" 
+                  class="form-control border-start-0" 
+                  id="username"
+                  name="username"
+                  [(ngModel)]="credentials.username" 
+                  required
+                  placeholder="Enter your username"
+                  [class.is-invalid]="loginForm.submitted && !credentials.username"
+                >
+              </div>
+              <div class="invalid-feedback" *ngIf="loginForm.submitted && !credentials.username">
+                Username is required.
+              </div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="mb-4">
+              <label for="password" class="form-label fw-medium">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                  <i class="bi bi-lock text-muted"></i>
+                </span>
+                <input 
+                  type="password" 
+                  class="form-control border-start-0" 
+                  id="password"
+                  name="password"
+                  [(ngModel)]="credentials.password" 
+                  required
+                  placeholder="Enter your password"
+                  [class.is-invalid]="loginForm.submitted && !credentials.password"
+                >
+              </div>
+              <div class="invalid-feedback" *ngIf="loginForm.submitted && !credentials.password">
+                Password is required.
+              </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="alert alert-danger" *ngIf="errorMessage">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              {{ errorMessage }}
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid">
+              <button 
+                type="submit" 
+                class="btn btn-primary btn-lg fw-medium"
+                [disabled]="loading"
+              >
+                <span *ngIf="!loading">
+                  <i class="bi bi-box-arrow-in-right me-2"></i>
+                  Sign In
+                </span>
+                <span *ngIf="loading">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Signing In...
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Demo Credentials -->
+          <div class="mt-4 p-3 bg-light rounded">
+            <h6 class="fw-medium text-dark mb-2">Demo Credentials:</h6>
+            <div class="row g-2">
+              <div class="col-6">
+                <small class="text-muted d-block">Admin:</small>
+                <small class="text-dark fw-medium">admin / admin</small>
+              </div>
+              <div class="col-6">
+                <small class="text-muted d-block">User:</small>
+                <small class="text-dark fw-medium">user / user</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
